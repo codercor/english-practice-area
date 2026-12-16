@@ -1,20 +1,14 @@
 # English Practice Area
 
-English Practice Area is a topic-centric English learning product built with Next.js. The app is designed around one connected loop:
+A Next.js application that recommends English exercises, evaluates answers and schedules topics for review. Learners can follow a recommendation or pick a topic themselves. Both paths update the same progress record.
 
-`onboarding -> assessment -> recommendation -> practice -> feedback -> review -> profile/map/progress`
+## Follow a practice session
 
-This repository is intentionally structured so product surfaces, learning logic, and persistence all flow through the same core engine instead of splitting into disconnected feature silos.
+1. A learner chooses a goal and takes a placement assessment. The [learning service](src/lib/server/learning.ts) builds a session from the topic catalog and practice bank.
+2. The [evaluator](src/lib/engine/evaluator.ts) checks each response. OpenAI feedback is optional. Controlled exercises can use deterministic checks when the model is unavailable.
+3. The learner sees feedback and a review queue. Low-confidence feedback receives less emphasis, and due topics return in later sessions.
 
-## Fast Orientation
-
-Read these files in order:
-
-1. [AGENTS.md](./AGENTS.md)
-2. [llms-full.txt](./llms-full.txt)
-3. [docs/architecture.md](./docs/architecture.md)
-4. [docs/codebase-map.md](./docs/codebase-map.md)
-5. [design.md](./design.md) for visual rules
+The [practice contracts](docs/practice-contracts.md) explain the evaluation rules. The [architecture guide](docs/architecture.md) maps these steps to the application.
 
 ## Stack
 
@@ -28,7 +22,7 @@ Read these files in order:
 - OpenAI API with deterministic fallback evaluation
 - Vercel deployment target
 
-## Product Surfaces
+## Routes
 
 - `/` marketing landing page and Google auth entry
 - `/onboarding` goal and learner profile setup
@@ -45,7 +39,7 @@ Read these files in order:
 
 Compatibility redirects still exist for `/progress` and `/map`, but both route into profile tabs.
 
-## Core Runtime Shape
+## Source guide
 
 - `src/lib/catalog.ts` is the topic and builder catalog source of truth.
 - `src/lib/data/practice-bank.ts` holds authored practice blueprints and safe fallbacks.
@@ -63,7 +57,7 @@ Create a local env file from the example:
 cp .env.example .env.local
 ```
 
-Required for a useful production-like run:
+Configure authentication and the PostgreSQL connection with these variables.
 
 - `AUTH_SECRET`
 - `NEXTAUTH_URL`
